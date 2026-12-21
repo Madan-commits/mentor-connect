@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% block title %}MentorConnect — Student–Mentor Matching Platform{% endblock %}
+{% block content %}
+<style>
+  .mc-hero {
+    background: linear-gradient(135deg, #135D54, #1F756B);
+    color: #FFFFFF;
+    padding: 4.5rem 2rem;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+  .mc-hero-badge {
+    display: inline-block;
+    background: rgba(246, 199, 57, 0.2);
+    color: #F6C739;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+  }
+  .mc-hero h1 {
+    font-size: 2.75rem;
+    line-height: 1.18;
+    max-width: 760px;
+    margin: 0 auto 1rem;
+  }
+  .mc-hero h1 span {
+    color: #F6C739;
+  }
+  .mc-hero p {
+    color: #E4F2F0;
+    max-width: 640px;
+    margin: 0 auto 2rem;
+    font-size: 1.05rem;
+  }
+  .mc-section {
+    margin: 3.5rem 0;
+  }
+  .mc-section-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .mc-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #1F756B;
+    margin-bottom: 0.35rem;
+  }
+  .mc-section-header h2 {
+    font-size: 1.9rem;
+    color: #0F2F2B;
+    margin-bottom: 0.5rem;
+  }
+  .mc-section-header p {
+    color: #52706C;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .mc-step-num {
+    display: inline-block;
+    background: #E6F2F0;
+    color: #135D54;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    margin-bottom: 0.75rem;
+  }
+  .mc-quote {
+    font-style: italic;
+    color: #0F2F2B;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+  .mc-author {
+    font-weight: 700;
+    color: #135D54;
+    font-size: 0.92rem;
+  }
+  .mc-role {
+    color: #52706C;
+    font-size: 0.82rem;
+  }
+  .mc-faq details {
+    background: #FFFFFF;
+    border: 1px solid #D3E3E0;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 2px 6px rgba(19, 93, 84, 0.04);
+  }
+  .mc-faq summary {
+    font-weight: 700;
+    color: #0F2F2B;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mc-faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .mc-faq summary::after {
+    content: "+";
+    font-size: 1.2rem;
+    color: #135D54;
+    font-weight: 700;
+  }
+  .mc-faq details[open] summary::after {
+    content: "−";
+  }
+  .mc-faq p {
+    color: #52706C;
+    margin-top: 0.75rem;
+    font-size: 0.93rem;
+  }
+  .mc-footer {
+    background: #135D54;
+    color: #E4F2F0;
+    padding: 1.5rem 2rem;
+    border-radius: 12px;
+    margin-top: 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 768px) {
+    .mc-hero h1 { font-size: 2rem; }
+  }
+</style>
+
+<!-- HERO SECTION -->
+<section class="mc-hero">
+  <span class="mc-hero-badge">Smart Skill-Based Matching Engine</span>
+  <h1>Connect with the right mentor.<br>Track real <span>Proof of Work.</span></h1>
+  <p>
+    MentorConnect pairs college students with industry mentors using direct technical skill-overlap compatibility—backed by role-secured dashboards.
+  </p>
+  <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+    <a href="{{ url_for('register') }}" class="btn btn-gold" style="padding:0.75rem 1.6rem;">Get Started Free →</a>
+    <a href="{{ url_for('login') }}" class="btn" style="background:#FFFFFF; color:#135D54; padding:0.75rem 1.6rem;">Sign In</a>
+  </div>
+</section>
+
+<!-- ABOUT SECTION -->
+<section id="about" class="mc-section">
+  <div class="mc-section-header">
+    <div class="mc-eyebrow">About MentorConnect</div>
+    <h2>Built for Structured Academic Mentorship</h2>
+    <p>
+      We replace informal spreadsheets and lost messages with verifiable milestones, role-based dashboards, and actionable progress analytics.
+    </p>
+  </div>
+  <div class="grid-3">
+    <div class="card" style="text-align:center;">
+      <div class="kpi-value">Skill-Based</div>
+      <div class="kpi-label" style="margin-top:0.25rem;">Direct Skill-Overlap Matching</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div class="kpi-value">100%</div>
+      <div class="kpi-label" style="margin-top:0.25rem;">Role-Based Access Control</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div class="kpi-value">3 Portals</div>
+      <div class="kpi-label" style="margin-top:0.25rem;">Student, Mentor &amp; Admin</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS SECTION -->
+<section id="how-it-works" class="mc-section">
+  <div class="mc-section-header">
+    <div class="mc-eyebrow">Workflow</div>
+    <h2>How It Works</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <span class="mc-step-num">01</span>
+      <h3 style="color:#135D54; margin-bottom:0.4rem;">Create Your Profile</h3>
+      <p style="color:#52706C; font-size:0.93rem;">
+        Students list their technical skills and goals. Mentors add their expertise areas and weekly capacity.
+      </p>
+    </div>
+    <div class="card">
+      <span class="mc-step-num">02</span>
+      <h3 style="color:#135D54; margin-bottom:0.4rem;">Get Smart Matched</h3>
+      <p style="color:#52706C; font-size:0.93rem;">
+        Our engine ranks the best mentors by direct skill-overlap score and sends mentorship requests.
+      </p>
+    </div>
+    <div class="card">
+      <span class="mc-step-num">03</span>
+      <h3 style="color:#135D54; margin-bottom:0.4rem;">Submit Proof of Work</h3>
+      <p style="color:#52706C; font-size:0.93rem;">
+        Complete assigned tasks with GitHub &amp; live demo links, receive feedback, and track progress.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES / FEATURES SECTION -->
+<section id="features" class="mc-section">
+  <div class="mc-section-header">
+    <div class="mc-eyebrow">Capabilities</div>
+    <h2>Everything You Need to Succeed</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3 style="color:#135D54; margin-bottom:0.35rem;">Skill-Based Matching</h3>
+      <p style="color:#52706C; font-size:0.92rem;">Real-time compatibility scoring based on direct technical skill overlap.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:#135D54; margin-bottom:0.35rem;">Proof of Work</h3>
+      <p style="color:#52706C; font-size:0.92rem;">Submit GitHub repos and live demos directly for mentor verification.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:#135D54; margin-bottom:0.35rem;">Inactive Alerts</h3>
+      <p style="color:#52706C; font-size:0.92rem;">Mentors and admins spot students inactive 7+ days and send reminders.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:#135D54; margin-bottom:0.35rem;">Chart.js Analytics</h3>
+      <p style="color:#52706C; font-size:0.92rem;">Track weekly progress, compatibility distribution, and task completion.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:#135D54; margin-bottom:0.35rem;">Strict RBAC Security</h3>
+      <p style="color:#52706C; font-size:0.92rem;">Users only see and access the dashboard assigned to their role.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:#135D54; margin-bottom:0.35rem;">Streak Tracking</h3>
+      <p style="color:#52706C; font-size:0.92rem;">14-day activity heatmap keeps students motivated and consistent.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS SECTION -->
+<section id="testimonials" class="mc-section">
+  <div class="mc-section-header">
+    <div class="mc-eyebrow">Testimonials</div>
+    <h2>Loved by Students &amp; Mentors</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <p class="mc-quote">“Matching with Dr. Rostova cut months off my learning curve. The Proof of Work reviews feel like real industry code reviews.”</p>
+      <div class="mc-author">Alex Rivera</div>
+      <div class="mc-role">Final-Year CS Student</div>
+    </div>
+    <div class="card">
+      <p class="mc-quote">“Seeing only my assigned students and pending reviews keeps mentorship focused, structured, and genuinely rewarding.”</p>
+      <div class="mc-author">Dr. Elena Rostova</div>
+      <div class="mc-role">Principal ML Architect</div>
+    </div>
+    <div class="card">
+      <p class="mc-quote">“The inactive student alerts helped our department step in early and raise project completion rates across the cohort.”</p>
+      <div class="mc-author">Prof. S. Kulkarni</div>
+      <div class="mc-role">Program Administrator</div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ SECTION -->
+<section id="faq" class="mc-section mc-faq" style="max-width:820px; margin:3.5rem auto;">
+  <div class="mc-section-header">
+    <div class="mc-eyebrow">FAQ</div>
+    <h2>Frequently Asked Questions</h2>
+  </div>
+  <details open>
+    <summary>How does the Skill-Based Smart Matching algorithm work?</summary>
+    <p>MentorConnect dynamically calculates compatibility scores based on direct technical skill overlap, pairing students with mentors whose expertise best aligns with the skills they need to develop.</p>
+  </details>
+  <details>
+    <summary>Who can access each dashboard?</summary>
+    <p>Strict Role-Based Access Control (RBAC) ensures students only access the Student Dashboard, mentors only access the Mentor Dashboard, and admins only access the Admin Dashboard.</p>
+  </details>
+  <details>
+    <summary>What happens if I try to visit an unauthorized page?</summary>
+    <p>You are immediately blocked with a 403 Forbidden screen and offered a safe button to return to your own authorized dashboard.</p>
+  </details>
+  <details>
+    <summary>How does Proof of Work verification work?</summary>
+    <p>Students submit their GitHub repository URL, live deployment link, and project description. Mentors review the submission and mark it as Approved or Needs Improvement with feedback.</p>
+  </details>
+</section>
+
+<!-- FOOTER -->
+<footer class="mc-footer">
+  <strong style="color:#FFFFFF; font-size:1.1rem;">MentorConnect</strong>
+  <span>© 2026 MentorConnect — Student–Mentor Matching &amp; Progress Tracking</span>
+</footer>
+{% endblock %}

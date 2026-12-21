@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Mentor Dashboard — MentorConnect{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+  <h1 style="color:#135D54; margin:0;">
+    Mentor Dashboard — {{ user.full_name }} ({{ mentee_count }}/{{ max_mentees }})
+  </h1>
+  <span class="badge {% if mentee_count >= max_mentees %}badge-danger{% else %}badge-success{% endif %}" style="font-size:0.9rem;">
+    Capacity: {{ mentee_count }}/{{ max_mentees }} Students
+  </span>
+</div>
+
+<!-- KPI Row -->
+<div class="grid-4">
+  <div class="card"><div class="kpi-label">Assigned Students</div><div class="kpi-value">{{ students|length }}</div></div>
+  <div class="card"><div class="kpi-label">Pending Requests</div><div class="kpi-value">{{ incoming_requests|length }}</div></div>
+  <div class="card"><div class="kpi-label">Proof of Work</div><div class="kpi-value">{{ submissions|length }}</div></div>
+  <div class="card"><div class="kpi-label">Inactive Alerts</div><div class="kpi-value" style="color:#E11D48;">{{ inactive_students|length }}</div></div>
+</div>
+
+<!-- Inactive Student Alerts (Mentor) -->
+<div class="card" style="border-left: 5px solid #E11D48; background: #FFF5F5;">
+  <h3 style="color:#E11D48; margin-bottom:0.75rem;">⚠️ Inactive Student Alerts (7+ Days)</h3>
+  {% if inactive_students %}
+  <table>
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Inactive For</th>
+        <th>Progress</th>
+        <th>Send Alert Notification</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in inactive_students %}
+      <tr>
+        <td><strong>{{ s.full_name }}</strong><br/><small>{{ s.email }}</small></td>
+        <td><span class="badge badge-danger">{{ s.days_inactive }} days</span></td>
+        <td>{{ s.progress_percent or 0 }}%</td>
+        <td>
+          <form method="POST" action="{{ url_for('send_alert', student_id=s.id) }}" style="display:flex; gap:0.5rem; align-items:center;">
+            <input type="text" name="message" placeholder="Custom reminder..." value="Hi {{ s.full_name }}, please log in and submit your pending task." style="margin:0; padding:0.45rem;" />
+            <button type="submit" class="btn btn-danger" style="white-space:nowrap;">Send Alert</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#52706C; margin:0;">All your assigned students are currently active!</p>
+  {% endif %}
+</div>
+
+<!-- Incoming Mentorship Requests -->
+<div class="card">
+  <h3 style="color:#135D54;">Incoming Mentorship Requests</h3>
+  {% if incoming_requests %}
+  <table>
+    <thead><tr><th>Student</th><th>Message</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for r in incoming_requests %}
+      <tr>
+        <td><strong>{{ r.student_name }}</strong><br/><small>{{ r.student_email }}</small></td>
+        <td>{{ r.message }}</td>
+        <td style="display:flex; gap:0.5rem;">
+          <form method="POST" action="{{ url_for('handle_request', req_id=r.id, action='accept') }}">
+            <button type="submit" class="btn btn-teal">Accept</button>
+          </form>
+          <form method="POST" action="{{ url_for('handle_request', req_id=r.id, action='reject') }}">
+            <button type="submit" class="btn btn-danger">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#52706C;">No pending mentorship requests.</p>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+  <!-- Assigned Students & Top Performers -->
+  <div class="card">
+    <h3 style="color:#135D54;">My Assigned Students &amp; Top Performers</h3>
+    {% if top_performers %}
+    <table>
+      <thead><tr><th>Student</th><th>Progress</th><th>Streak</th></tr></thead>
+      <tbody>
+        {% for s in top_performers %}
+        <tr>
+          <td><strong>{{ s.full_name }}</strong><br/><small>{{ s.email }}</small></td>
+          <td>{{ s.progress_percent or 0 }}%</td>
+          <td>{{ s.streak_days or 0 }} days</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:#52706C;">No students assigned yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Assign Task Form -->
+  <div class="card">
+    <h3 style="color:#135D54;">Assign New Task</h3>
+    <form method="POST" action="{{ url_for('assign_task') }}">
+      <label>Select Student</label>
+      <select name="student_id" required>
+        {% for s in students %}
+        <option value="{{ s.id }}">{{ s.full_name }}</option>
+        {% endfor %}
+      </select>
+      <label>Task Title</label>
+      <input type="text" name="title" required placeholder="Build REST API Endpoints" />
+      <label>Description</label>
+      <textarea name="description" rows="2" placeholder="Instructions for the student..."></textarea>
+      <label>Deadline</label>
+      <input type="date" name="deadline" />
+      <button type="submit" class="btn btn-teal">Assign Task</button>
+    </form>
+  </div>
+</div>
+
+<!-- Proof of Work Review Queue -->
+<div class="card">
+  <h3 style="color:#135D54;">Proof of Work Review Queue</h3>
+  {% if submissions %}
+  <table>
+    <thead><tr><th>Student &amp; Project</th><th>Links</th><th>Status</th><th>Review</th></tr></thead>
+    <tbody>
+      {% for p in submissions %}
+      <tr>
+        <td>
+          <strong>{{ p.title }}</strong><br/>
+          <small>{{ p.student_name }}</small>
+        </td>
+        <td>
+          {% if p.github_url %}<a href="{{ p.github_url }}" target="_blank">GitHub</a>{% endif %}
+          {% if p.live_url %} • <a href="{{ p.live_url }}" target="_blank">Live Demo</a>{% endif %}
+        </td>
+        <td>
+          <span class="badge {% if p.status == 'Approved' %}badge-success{% elif p.status == 'Needs Improvement' %}badge-danger{% else %}badge-warning{% endif %}">
+            {{ p.status }}
+          </span>
+        </td>
+        <td>
+          <form method="POST" action="{{ url_for('review_pow', pow_id=p.id) }}" style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+            <select name="status" style="margin:0; width:auto; padding:0.35rem;">
+              <option value="Approved">Approved</option>
+              <option value="Needs Improvement">Needs Improvement</option>
+            </select>
+            <input type="text" name="feedback" placeholder="Feedback..." value="{{ p.mentor_feedback or '' }}" style="margin:0; width:160px; padding:0.35rem;" />
+            <button type="submit" class="btn btn-gold" style="padding:0.35rem 0.75rem;">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#52706C;">No Proof of Work submissions to review yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

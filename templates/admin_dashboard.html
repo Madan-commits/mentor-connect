@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — MentorConnect{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+  <h1 style="color:#135D54; margin:0;">Admin Dashboard</h1>
+  <button type="button" id="toggleAddUserBtn" class="btn btn-gold">+ Add Student / Mentor</button>
+</div>
+
+<!-- Hidden Add User Form -->
+<div class="card" id="addUserCard" style="display:none; background:#FFFDF5; border:2px solid #F6C739;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <h3 style="color:#135D54; margin:0;">Add New Student or Mentor</h3>
+    <button type="button" id="closeAddUserBtn" class="btn btn-danger" style="padding:0.35rem 0.8rem;">Close</button>
+  </div>
+  <form method="POST" action="{{ url_for('admin_add_user') }}" class="grid-2" style="gap:0 1.25rem;">
+    <div>
+      <label>Full Name</label>
+      <input type="text" name="full_name" required placeholder="e.g., Arjun Rao" />
+    </div>
+    <div>
+      <label>Email Address</label>
+      <input type="email" name="email" required placeholder="arjun@mentorconnect.edu" />
+    </div>
+    <div>
+      <label>Temporary Password (min 6 chars)</label>
+      <input type="password" name="password" required minlength="6" placeholder="••••••••" />
+    </div>
+    <div>
+      <label>Role</label>
+      <select name="role" required>
+        <option value="student">Student</option>
+        <option value="mentor">Mentor</option>
+      </select>
+    </div>
+    <div>
+      <label>Skills / Expertise (comma-separated)</label>
+      <input type="text" name="interests" placeholder="Python, Flask, Machine Learning" />
+    </div>
+    <div>
+      <label>Career Goal / Focus</label>
+      <input type="text" name="career_goal" placeholder="Full Stack Engineer" />
+    </div>
+    <div style="grid-column: 1 / -1;">
+      <button type="submit" class="btn btn-teal">Create Account</button>
+    </div>
+  </form>
+</div>
+
+<!-- KPI Cards -->
+<div class="grid-4">
+  <div class="card"><div class="kpi-label">Students</div><div class="kpi-value">{{ total_students }}</div></div>
+  <div class="card"><div class="kpi-label">Mentors</div><div class="kpi-value">{{ total_mentors }}</div></div>
+  <div class="card"><div class="kpi-label">Connections</div><div class="kpi-value">{{ active_connections }}</div></div>
+  <div class="card"><div class="kpi-label">Proof of Work</div><div class="kpi-value">{{ total_pow }}</div></div>
+</div>
+
+<!-- Platform Users Table -->
+<div class="card">
+  <h3 style="color:#135D54;">Platform Users</h3>
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          {{ u.full_name }}
+          {% if u.role == 'mentor' %}
+            <span class="badge {% if u.mentee_count >= max_mentees %}badge-danger{% else %}badge-success{% endif %}" style="margin-left:0.4rem;">
+              ({{ u.mentee_count }}/{{ max_mentees }})
+            </span>
+          {% endif %}
+        </td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.role|capitalize }}</td>
+        <td><span class="badge {% if u.is_active %}badge-success{% else %}badge-danger{% endif %}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+        <td>
+          {% if u.role != 'admin' %}
+          <form method="POST" action="{{ url_for('toggle_user', user_id=u.id) }}">
+            <button type="submit" class="btn btn-outline">{{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+          </form>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Top Performers Leaderboard -->
+<div class="card">
+  <h3 style="color:#135D54;">Top Performers Leaderboard</h3>
+  <table>
+    <thead><tr><th>Student</th><th>Progress</th><th>Streak</th></tr></thead>
+    <tbody>
+      {% for s in top_performers %}
+      <tr><td>{{ s.full_name }}</td><td>{{ s.progress_percent }}%</td><td>{{ s.streak_days }} days</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Inactive Student Alerts (Admin) -->
+<div class="card" style="border-left: 5px solid #E11D48; background: #FFF5F5;">
+  <h3 style="color:#E11D48; margin-bottom:0.75rem;">⚠️ Inactive Student Alerts (7+ Days)</h3>
+  {% if inactive_students %}
+  <table>
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Inactive For</th>
+        <th>Progress</th>
+        <th>Send Alert Notification</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in inactive_students %}
+      <tr>
+        <td><strong>{{ s.full_name }}</strong><br/><small>{{ s.email }}</small></td>
+        <td><span class="badge badge-danger">{{ s.days_inactive }} days</span></td>
+        <td>{{ s.progress_percent or 0 }}%</td>
+        <td>
+          <form method="POST" action="{{ url_for('send_alert', student_id=s.id) }}" style="display:flex; gap:0.5rem; align-items:center;">
+            <input type="text" name="message" placeholder="Custom reminder..." value="Admin Alert: You have been inactive for {{ s.days_inactive }} days. Please resume your coursework." style="margin:0; padding:0.45rem;" />
+            <button type="submit" class="btn btn-danger" style="white-space:nowrap;">Send Alert</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#52706C; margin:0;">No inactive students found.</p>
+  {% endif %}
+</div>
+
+<!-- Clear, Easy-to-Understand Donut Charts -->
+{% set inactive_count = inactive_students|length %}
+{% set active_students_count = total_students - inactive_count if total_students > inactive_count else 0 %}
+{% set unassigned_students_count = total_students - active_connections if total_students > active_connections else 0 %}
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="color:#135D54; margin-bottom:0.25rem;">Student Activity Status</h3>
+    <p style="color:#52706C; font-size:0.85rem; margin-bottom:1rem;">Active vs. inactive students (7+ days)</p>
+    <div style="max-width:290px; margin:0 auto;">
+      <canvas id="activityStatusChart"
+        data-active="{{ active_students_count }}"
+        data-inactive="{{ inactive_count }}"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="color:#135D54; margin-bottom:0.25rem;">Mentorship Coverage</h3>
+    <p style="color:#52706C; font-size:0.85rem; margin-bottom:1rem;">Students paired with a mentor vs. waiting</p>
+    <div style="max-width:290px; margin:0 auto;">
+      <canvas id="coverageChart"
+        data-connected="{{ active_connections }}"
+        data-unassigned="{{ unassigned_students_count }}"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const addUserCard = document.getElementById("addUserCard");
+    const toggleAddUserBtn = document.getElementById("toggleAddUserBtn");
+    const closeAddUserBtn = document.getElementById("closeAddUserBtn");
+
+    toggleAddUserBtn.addEventListener("click", () => {
+      const isHidden = addUserCard.style.display === "none";
+      addUserCard.style.display = isHidden ? "block" : "none";
+      toggleAddUserBtn.textContent = isHidden ? "× Hide Form" : "+ Add Student / Mentor";
+    });
+
+    closeAddUserBtn.addEventListener("click", () => {
+      addUserCard.style.display = "none";
+      toggleAddUserBtn.textContent = "+ Add Student / Mentor";
+    });
+
+    // Donut 1: Active vs Inactive Students
+    const actCanvas = document.getElementById("activityStatusChart");
+    const activeCnt = Number(actCanvas.dataset.active);
+    const inactiveCnt = Number(actCanvas.dataset.inactive);
+    new Chart(actCanvas, {
+      type: "doughnut",
+      data: {
+        labels: [
+          `Active Students (${activeCnt})`,
+          `Inactive Students (${inactiveCnt})`
+        ],
+        datasets: [{
+          data: [activeCnt, inactiveCnt],
+          backgroundColor: ["#135D54", "#E11D48"],
+          borderWidth: 2,
+          borderColor: "#FFFFFF"
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: "65%",
+        plugins: {
+          legend: { position: "bottom" }
+        }
+      }
+    });
+
+    // Donut 2: Connected vs Unassigned Students
+    const covCanvas = document.getElementById("coverageChart");
+    const connCnt = Number(covCanvas.dataset.connected);
+    const unassCnt = Number(covCanvas.dataset.unassigned);
+    new Chart(covCanvas, {
+      type: "doughnut",
+      data: {
+        labels: [
+          `Paired with Mentor (${connCnt})`,
+          `Awaiting Mentor (${unassCnt})`
+        ],
+        datasets: [{
+          data: [connCnt, unassCnt],
+          backgroundColor: ["#10B981", "#F6C739"],
+          borderWidth: 2,
+          borderColor: "#FFFFFF"
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: "65%",
+        plugins: {
+          legend: { position: "bottom" }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

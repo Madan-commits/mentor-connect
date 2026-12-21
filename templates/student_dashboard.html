@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — MentorConnect{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+  <div>
+    <h1 style="color:#135D54;">Student Dashboard</h1>
+    <p style="color:#52706C;">Welcome, {{ user.full_name }} • Goal: {{ profile.career_goal or 'Not set' }}</p>
+  </div>
+  <span class="badge badge-warning" style="font-size:0.9rem;">🔥 {{ user.streak_days }} Day Streak</span>
+</div>
+
+<!-- Received Alert Notifications -->
+{% if alerts %}
+<div class="card" style="border-left: 5px solid #E11D48; background: #FFF5F5; margin-bottom:1.5rem;">
+  <h3 style="color:#E11D48; margin-bottom:0.5rem;">🔔 Alert Notifications</h3>
+  {% for a in alerts %}
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:0.5rem 0; border-bottom:1px solid #FECACA;">
+    <div>
+      <strong>From {{ a.sender_name }} ({{ a.sender_role|capitalize }}):</strong> {{ a.message }}
+    </div>
+    <form method="POST" action="{{ url_for('dismiss_alert', alert_id=a.id) }}">
+      <button type="submit" class="btn btn-outline" style="padding:0.25rem 0.65rem;">Dismiss</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="grid-4">
+  <div class="card"><div class="kpi-label">Completion</div><div class="kpi-value">{{ completion_pct }}%</div></div>
+  <div class="card"><div class="kpi-label">Tasks Done</div><div class="kpi-value">{{ done_count }}</div></div>
+  <div class="card"><div class="kpi-label">Pending Tasks</div><div class="kpi-value">{{ pending_count }}</div></div>
+  <div class="card"><div class="kpi-label">Submissions</div><div class="kpi-value">{{ submissions|length }}</div></div>
+</div>
+
+<!-- Progress Chart -->
+<div class="card">
+  <h3 style="color:#135D54; margin-bottom:1rem;">Learning Progress Overview</h3>
+  <canvas id="studentProgressChart" height="90" data-pct="{{ completion_pct }}"></canvas>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="color:#135D54;">My Assigned Tasks</h3>
+    {% if tasks %}
+    <table>
+      <thead><tr><th>Task</th><th>Deadline</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td>
+            <strong>{{ t.title }}</strong><br/>
+            <small>{{ t.mentor_name }} ({{ t.mentor_count }}/{{ max_mentees }})</small>
+          </td>
+          <td>{{ t.deadline or 'TBD' }}</td>
+          <td>
+            <span class="badge {% if t.status == 'Completed' %}badge-success{% elif t.status == 'Overdue' %}badge-danger{% else %}badge-warning{% endif %}">
+              {{ t.status }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p style="color:#52706C;">No tasks assigned yet.</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h3 style="color:#135D54;">Submit Proof of Work</h3>
+    <form method="POST" action="{{ url_for('submit_pow') }}">
+      <label>Linked Task</label>
+      <select name="task_id">
+        <option value="">— General Project —</option>
+        {% for t in tasks %}<option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}
+      </select>
+      <label>Project Title</label>
+      <input type="text" name="title" required placeholder="Flask REST API v1" />
+      <label>GitHub URL</label>
+      <input type="url" name="github_url" placeholder="https://github.com/..." />
+      <label>Live URL</label>
+      <input type="url" name="live_url" placeholder="https://..." />
+      <label>Description</label>
+      <textarea name="description" rows="2"></textarea>
+      <button type="submit" class="btn btn-teal">Submit Proof of Work</button>
+    </form>
+  </div>
+</div>
+
+<!-- Shows Assigned Mentor if connected, otherwise shows Smart Matched Mentors (Skill-Based) -->
+{% if assigned_mentor %}
+<div class="card" style="border-left: 5px solid #135D54;">
+  <h3 style="color:#135D54; margin-bottom:0.5rem;">My Assigned Mentor</h3>
+  <p style="font-size:1.1rem; font-weight:700; margin-bottom:0.25rem;">
+    {{ assigned_mentor.full_name }}
+    <span class="badge badge-success" style="margin-left:0.5rem;">
+      ({{ assigned_mentor.mentee_count }}/{{ max_mentees }})
+    </span>
+  </p>
+  <p style="color:#52706C; font-size:0.9rem;">
+    {{ assigned_mentor.company_title or assigned_mentor.expertise_areas or 'Mentor' }} • {{ assigned_mentor.email }}
+  </p>
+</div>
+{% else %}
+<div class="card">
+  <h3 style="color:#135D54;">Smart Matched Mentors (Skill-Based)</h3>
+  <table>
+    <thead><tr><th>Mentor</th><th>Match %</th><th>Shared Skills</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for m in mentors %}
+      <tr>
+        <td>
+          <strong>{{ m.full_name }} ({{ m.mentee_count }}/{{ max_mentees }})</strong><br/>
+          <small>{{ m.company_title or m.expertise_areas }}</small>
+        </td>
+        <td><strong style="color:#135D54;">{{ m.match_score }}%</strong></td>
+        <td>
+          {% if m.shared_skills %}
+            {{ m.shared_skills|join(', ') }}
+          {% else %}
+            <span style="color:#52706C;">No direct skill overlap</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if m.is_full %}
+            <span class="badge badge-danger">Full ({{ max_mentees }}/{{ max_mentees }})</span>
+          {% else %}
+            <form method="POST" action="{{ url_for('request_mentor', mentor_id=m.id) }}">
+              <button type="submit" class="btn btn-gold">Request Mentor</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const progCanvas = document.getElementById("studentProgressChart");
+    const currentPct = Number(progCanvas.dataset.pct);
+    new Chart(progCanvas, {
+      type: "line",
+      data: {
+        labels: ["Week 1", "Week 2", "Week 3", "Week 4", "Current"],
+        datasets: [{
+          label: "Completion %",
+          data: [15, 32, 48, 65, currentPct],
+          borderColor: "#135D54",
+          backgroundColor: "rgba(31, 117, 107, 0.15)",
+          fill: true,
+          tension: 0.35
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: { y: { beginAtZero: true, max: 100 } }
+      }
+    });
+  });
+</script>
+{% endblock %}

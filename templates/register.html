@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Register — MentorConnect{% endblock %}
+{% block content %}
+<div class="card" style="max-width:500px; margin:2rem auto;">
+  <h2 style="color:#135D54; margin-bottom:0.5rem;">Create Account</h2>
+  <form method="POST">
+    <label>Full Name</label>
+    <input type="text" name="full_name" required />
+    <label>Email Address</label>
+    <input type="email" name="email" required />
+    <label>Password (min 6 chars)</label>
+    <input type="password" name="password" required minlength="6" />
+    <label>Role</label>
+    <select name="role"><option value="student">Student</option><option value="mentor">Mentor</option></select>
+    <label>Interests / Expertise (comma-separated)</label>
+    <input type="text" name="interests" placeholder="Python, Flask, Web Development" />
+    <label>Career Goal / Focus</label>
+    <input type="text" name="career_goal" placeholder="Full Stack Engineer" />
+    <button type="submit" class="btn btn-teal" style="width:100%;">Register</button>
+  </form>
+</div>
+{% endblock %}

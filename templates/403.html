@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden — MentorConnect{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px; margin:3rem auto; text-align:center;">
+  <h1 style="font-size:3rem; color:#C0392B;">403</h1>
+  <h2 style="margin-bottom:0.75rem;">Access Restricted</h2>
+  <p style="color:#52706C; margin-bottom:1.5rem;">You do not have permission to view this dashboard.</p>
+  {% if user_role %}
+    <a href="{{ url_for(user_role + '_dashboard') }}" class="btn btn-teal">Return to My Dashboard</a>
+  {% else %}
+    <a href="{{ url_for('login') }}" class="btn btn-teal">Sign In</a>
+  {% endif %}
+</div>
+{% endblock %}
